@@ -15,6 +15,7 @@ dependencies = [
 [project.optional-dependencies]
 agent = [
     "openai-agents==0.29.0",
+    "python-dotenv==1.2.4",
 ]
 dev = [
     "pytest==9.2.0",

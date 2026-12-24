@@ -16,6 +16,7 @@ from model_review_agent import (
     AgentRunError,
     ask_agent,
     check_api_key,
+    load_env_file,
 )
 
 FILE_NAME = "sample.3dm"
@@ -144,6 +145,7 @@ async def evaluate_all_questions():
 
 
 def main():
+    load_env_file()
     try:
         check_api_key()
     except AgentRunError as error:

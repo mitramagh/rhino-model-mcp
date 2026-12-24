@@ -7,6 +7,7 @@ import pytest
 pytest.importorskip("agents", reason="install the 'agent' extra to run these tests")
 
 import evaluate_agent
+import model_review_agent
 from evaluate_agent import QUESTIONS, find_mistake
 from model_review_agent import EXAMPLES_FOLDER, AgentRunError, ReviewAnswer
 from rhino_model_mcp import model_checks, model_reader
@@ -86,7 +87,7 @@ def test_agent_error_counts_as_a_fail(monkeypatch, capsys):
     assert "FAIL" in capsys.readouterr().out
 
 
-def test_all_questions_share_one_event_loop(monkeypatch):
+def test_all_questions_share_one_event_loop(monkeypatch, tmp_path):
     # The SDK reuses its connection, which breaks if each question gets a new loop.
     loops = []
 
@@ -94,6 +95,8 @@ def test_all_questions_share_one_event_loop(monkeypatch):
         loops.append(asyncio.get_running_loop())
         return make_answer(), []
 
+    # Point to a file that does not exist, so the test never reads the real .env.
+    monkeypatch.setattr(model_review_agent, "ENV_FILE_PATH", tmp_path / ".env")
     monkeypatch.setenv("OPENAI_API_KEY", "not-a-real-key")
     monkeypatch.setenv("RHINO_MODELS_FOLDER", str(EXAMPLES_FOLDER))
     monkeypatch.setattr(evaluate_agent, "ask_agent", fake_agent)

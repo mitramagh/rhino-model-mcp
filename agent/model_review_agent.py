@@ -17,6 +17,7 @@ from agents import Agent, ModelSettings, RunConfig, Runner
 from agents.exceptions import AgentsException, MaxTurnsExceeded
 from agents.items import ToolCallOutputItem
 from agents.mcp import MCPServerStdio
+from dotenv import load_dotenv
 from pydantic import BaseModel
 
 MODEL_NAME = "gpt-5.6-luna"
@@ -25,7 +26,9 @@ TOOL_TIMEOUT_SECONDS = 60
 
 KEY_VARIABLE = "OPENAI_API_KEY"
 FOLDER_VARIABLE = "RHINO_MODELS_FOLDER"
-EXAMPLES_FOLDER = Path(__file__).parent.parent / "examples"
+PROJECT_FOLDER = Path(__file__).resolve().parent.parent
+EXAMPLES_FOLDER = PROJECT_FOLDER / "examples"
+ENV_FILE_PATH = PROJECT_FOLDER / ".env"
 
 # Object ids look like 414b0966-32fc-4ba6-bbdc-66fd500672be.
 ID_PATTERN = r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
@@ -56,11 +59,18 @@ class ReviewAnswer(BaseModel):
     object_ids: list[str]
 
 
+def load_env_file():
+    """Read the .env file in the main project folder, if there is one."""
+    # The full path makes this work from any folder.
+    # A key that is already set in the terminal is kept.
+    load_dotenv(ENV_FILE_PATH, override=False)
+
+
 def check_api_key():
     """Stop early if there is no API key. The key itself is never printed."""
     if os.environ.get(KEY_VARIABLE, "").strip() == "":
         raise AgentRunError(
-            f"{KEY_VARIABLE} is not set. Set it in your terminal and try again."
+            f"{KEY_VARIABLE} is not set. Add it to {ENV_FILE_PATH} and try again."
         )
 
 
@@ -219,6 +229,7 @@ def read_arguments():
 
 def main():
     arguments = read_arguments()
+    load_env_file()
     try:
         check_api_key()
         review_answer, tool_calls = asyncio.run(

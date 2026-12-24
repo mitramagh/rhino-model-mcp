@@ -6,6 +6,8 @@ sample file are all real.
 
 import asyncio
 import json
+import os
+from pathlib import Path
 
 import pytest
 
@@ -150,3 +152,32 @@ def test_missing_api_key(monkeypatch):
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)
     with pytest.raises(AgentRunError, match="OPENAI_API_KEY is not set"):
         model_review_agent.check_api_key()
+
+
+@pytest.fixture
+def fake_env_file(monkeypatch, tmp_path):
+    """Use a temporary .env file, so the tests never read the real one."""
+    env_file_path = tmp_path / ".env"
+    env_file_path.write_text("OPENAI_API_KEY=key-from-file\n")
+    monkeypatch.setattr(model_review_agent, "ENV_FILE_PATH", env_file_path)
+    # Setting the key first makes monkeypatch restore it after the test.
+    monkeypatch.setenv("OPENAI_API_KEY", "key-from-terminal")
+
+
+def test_env_file_is_in_the_main_project_folder():
+    project_folder = Path(__file__).resolve().parent.parent
+    assert model_review_agent.ENV_FILE_PATH == project_folder / ".env"
+
+
+def test_key_is_loaded_from_env_file_in_any_folder(fake_env_file, monkeypatch, tmp_path):
+    other_folder = tmp_path / "other"
+    other_folder.mkdir()
+    monkeypatch.chdir(other_folder)
+    monkeypatch.delenv("OPENAI_API_KEY")
+    model_review_agent.load_env_file()
+    assert os.environ["OPENAI_API_KEY"] == "key-from-file"
+
+
+def test_key_from_terminal_is_kept(fake_env_file):
+    model_review_agent.load_env_file()
+    assert os.environ["OPENAI_API_KEY"] == "key-from-terminal"
