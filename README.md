@@ -49,7 +49,7 @@ You need Python 3.11 or newer and [Claude Code](https://code.claude.com). These
 commands are for macOS and Linux.
 
 ```bash
-git clone <repository-url> rhino-model-mcp
+git clone https://github.com/mitramagh/rhino-model-mcp.git
 cd rhino-model-mcp
 python3 -m venv .venv
 .venv/bin/pip install -e ".[dev]"
