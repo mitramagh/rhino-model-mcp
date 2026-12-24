@@ -83,6 +83,27 @@ building with a few deliberate mistakes.
 > | `Building::Walls` | Brep | 0.2 × 7.6 × 3 |
 > | `Building::Columns` | Brep | 0.3 × 0.3 × 3 |
 
+## Ask from the terminal
+
+`agent/model_review_agent.py` is a small agent built with the OpenAI Agents SDK. It
+uses the same MCP server and needs your own OpenAI API key. Using it costs money.
+
+```bash
+.venv/bin/pip install -e ".[agent,dev]"
+read -rs OPENAI_API_KEY && export OPENAI_API_KEY   # paste the key, press Enter
+.venv/bin/python agent/model_review_agent.py sample.3dm "Which objects have no name?"
+```
+
+It prints the answer, the object ids as evidence and the tools it called. If the
+file does not hold the answer, it says so. An id that no tool returned is rejected.
+It reads from `examples/`, unless you set `RHINO_MODELS_FOLDER`.
+
+To check the agent, run 8 questions with known answers, about 16 to 24 API calls:
+
+```bash
+.venv/bin/python agent/evaluate_agent.py
+```
+
 ## Safety
 
 - **Read-only.** No tool writes to a file. A test compares the sample file's bytes
@@ -112,4 +133,5 @@ building with a few deliberate mistakes.
 
 - [rhino3dm](https://github.com/mcneel/rhino3dm) 9.2.0, McNeel's library for reading `.3dm` files
 - [mcp](https://github.com/modelcontextprotocol/python-sdk) 2.4.1, the official MCP Python SDK
+- [openai-agents](https://github.com/openai/openai-agents-python) 0.29.0, only for the terminal agent
 - [pytest](https://docs.pytest.org) 9.2.0
