@@ -1,0 +1,30 @@
+"""Decides whether a requested file may be opened."""
+
+from pathlib import Path
+
+from rhino_model_mcp.errors import ModelFileError
+
+
+def get_safe_model_path(models_folder, requested_path):
+    """Return the full path of a .3dm file, or raise ModelFileError."""
+    # resolve() removes every ".." and follows symlinks, so we check the real location.
+    real_folder = Path(models_folder).resolve()
+    real_path = (real_folder / requested_path).resolve()
+
+    # This check comes first, so we never reveal which files exist outside the folder.
+    if not real_path.is_relative_to(real_folder):
+        raise ModelFileError(
+            f"Access denied: '{requested_path}' is outside the models folder."
+        )
+
+    if real_path.suffix.lower() != ".3dm":
+        raise ModelFileError(
+            f"Wrong file type: '{requested_path}' is not a .3dm file."
+        )
+
+    if not real_path.is_file():
+        raise ModelFileError(
+            f"File not found: '{requested_path}' is not in the models folder."
+        )
+
+    return real_path
