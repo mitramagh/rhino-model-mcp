@@ -11,3 +11,6 @@ __pycache__/
 *.3dm
 *.3dmbak
 !examples/sample.3dm
+
+# Secrets, such as API keys
+.env
