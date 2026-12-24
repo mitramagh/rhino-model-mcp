@@ -1,5 +1,7 @@
 """Tests the evaluation without calling OpenAI."""
 
+import asyncio
+
 import pytest
 
 pytest.importorskip("agents", reason="install the 'agent' extra to run these tests")
@@ -80,5 +82,22 @@ def test_agent_error_counts_as_a_fail(monkeypatch, capsys):
         raise AgentRunError("Cannot reach OpenAI.")
 
     monkeypatch.setattr(evaluate_agent, "ask_agent", failing_agent)
-    assert evaluate_agent.evaluate_question(EXPECTED) is False
+    assert asyncio.run(evaluate_agent.evaluate_question(EXPECTED)) is False
     assert "FAIL" in capsys.readouterr().out
+
+
+def test_all_questions_share_one_event_loop(monkeypatch):
+    # The SDK reuses its connection, which breaks if each question gets a new loop.
+    loops = []
+
+    async def fake_agent(file_name, question):
+        loops.append(asyncio.get_running_loop())
+        return make_answer(), []
+
+    monkeypatch.setenv("OPENAI_API_KEY", "not-a-real-key")
+    monkeypatch.setenv("RHINO_MODELS_FOLDER", str(EXAMPLES_FOLDER))
+    monkeypatch.setattr(evaluate_agent, "ask_agent", fake_agent)
+    with pytest.raises(SystemExit):
+        evaluate_agent.main()
+    assert len(loops) == 8
+    assert all(loop is loops[0] for loop in loops)

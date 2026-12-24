@@ -107,10 +107,10 @@ def find_mistake(expected, review_answer):
     return None
 
 
-def evaluate_question(expected):
+async def evaluate_question(expected):
     """Ask one question, print pass or fail, and return True for a pass."""
     try:
-        review_answer, _ = asyncio.run(ask_agent(FILE_NAME, expected["question"]))
+        review_answer, _ = await ask_agent(FILE_NAME, expected["question"])
     except AgentRunError as error:
         print(f"FAIL  {expected['question']}\n      Error: {error}")
         return False
@@ -134,6 +134,15 @@ def print_call_estimate():
     )
 
 
+async def evaluate_all_questions():
+    """Ask every question and return how many passed."""
+    passed_count = 0
+    for expected in QUESTIONS:
+        if await evaluate_question(expected):
+            passed_count = passed_count + 1
+    return passed_count
+
+
 def main():
     try:
         check_api_key()
@@ -144,11 +153,9 @@ def main():
     os.environ[FOLDER_VARIABLE] = str(EXAMPLES_FOLDER)
     print_call_estimate()
 
-    passed_count = 0
-    for expected in QUESTIONS:
-        if evaluate_question(expected):
-            passed_count = passed_count + 1
-
+    # One asyncio.run for all questions: the SDK keeps its connection to OpenAI
+    # open between questions, and that only works inside the same run.
+    passed_count = asyncio.run(evaluate_all_questions())
     print(f"\nTotal: {passed_count} of {len(QUESTIONS)} passed")
     if passed_count < len(QUESTIONS):
         raise SystemExit(1)
