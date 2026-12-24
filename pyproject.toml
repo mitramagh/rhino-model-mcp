@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rhino-model-mcp"
+version = "0.1.0"
+description = "A read-only MCP server that lets an AI agent inspect Rhino .3dm files without Rhino."
+requires-python = ">=3.11"
+dependencies = [
+    "mcp==2.4.1",
+    "rhino3dm==9.2.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest==9.2.0",
+]
+
+[tool.setuptools]
+packages = ["rhino_model_mcp"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

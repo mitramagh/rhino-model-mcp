@@ -1,0 +1,13 @@
+# Python
+.venv/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+
+# macOS
+.DS_Store
+
+# Rhino: never commit real models, only our own sample
+*.3dm
+*.3dmbak
+!examples/sample.3dm
