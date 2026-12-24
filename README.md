@@ -41,7 +41,7 @@ tested without a server.
 | `get_model_summary` | Units, number of objects, objects per layer |
 | `list_layers` | Every layer with its object count |
 | `list_objects` | Id, name, layer, type, width, depth and height. Optional layer filter and limit (default 50) |
-| `find_model_problems` | Unnamed objects, objects on the Default layer, empty layers, objects with no size |
+| `find_model_problems` | Unnamed objects, objects on the Default layer, empty layers, objects with no size, objects that share a name |
 
 ## Install
 

@@ -81,6 +81,32 @@ def find_objects_with_no_size(model):
     return objects_with_no_size
 
 
+def count_object_names(model):
+    """Return how many objects use each name. Unnamed objects are left out."""
+    name_counts = {}
+    for model_object in get_placed_objects(model):
+        name = model_object.Attributes.Name.strip()
+        if name == "":
+            continue
+        if name not in name_counts:
+            name_counts[name] = 0
+        name_counts[name] = name_counts[name] + 1
+    return name_counts
+
+
+def find_objects_with_duplicate_names(model):
+    """Return objects that share their name with another object."""
+    name_counts = count_object_names(model)
+    objects_with_duplicate_names = []
+    for model_object in get_placed_objects(model):
+        name = model_object.Attributes.Name.strip()
+        if name == "":
+            continue
+        if name_counts[name] > 1:
+            objects_with_duplicate_names.append(describe_object(model, model_object))
+    return objects_with_duplicate_names
+
+
 def find_model_problems(model):
     """Run every check and return the results together."""
     return {
@@ -88,4 +114,5 @@ def find_model_problems(model):
         "objects_on_default_layer": find_objects_on_default_layer(model),
         "empty_layers": find_empty_layers(model),
         "objects_with_no_size": find_objects_with_no_size(model),
+        "objects_with_duplicate_names": find_objects_with_duplicate_names(model),
     }

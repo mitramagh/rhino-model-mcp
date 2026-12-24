@@ -86,7 +86,11 @@ def list_objects(
 
 @mcp.tool(annotations=READ_ONLY)
 def find_model_problems(file_path: str) -> dict[str, Any]:
-    """Find unnamed objects, objects on the Default layer, empty layers and objects with no size."""
+    """Find common mistakes in a .3dm file.
+
+    Reports unnamed objects, objects on the Default layer, empty layers,
+    objects with no size and objects that share the same name.
+    """
     try:
         model = open_requested_model(file_path)
         return model_checks.find_model_problems(model)
