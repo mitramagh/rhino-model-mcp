@@ -1,0 +1,115 @@
+# rhino-model-mcp
+
+Ask an AI agent questions about a Rhino `.3dm` file, without Rhino installed.
+
+This is a small, read-only [MCP](https://modelcontextprotocol.io) server written in Python.
+
+> **This is not a Rhino plugin.** It does not run inside Rhino and cannot see or
+> control an open Rhino session. It reads saved `.3dm` files from disk.
+
+## The problem
+
+Architecture models collect small mistakes: objects without names, things left on
+the Default layer, layers nobody uses. They cause trouble later, in schedules,
+exports and handovers. Finding them usually means opening each file in Rhino and
+looking.
+
+With this server you can ask an AI agent instead. The agent calls tools that read
+the real file, so it does not have to guess what is in it.
+
+## How it works
+
+```mermaid
+flowchart TD
+    You -->|question| Agent[Claude Code]
+    Agent -->|tool call| Server[server.py<br>the MCP tools]
+    Server --> Guard[path_guard.py<br>is this file allowed?]
+    Server --> Reader[model_reader.py<br>opens the file, reads facts]
+    Server --> Checks[model_checks.py<br>finds problems]
+    Checks --> Reader
+    Reader --> Library[rhino3dm]
+    Library --> File[(.3dm file)]
+```
+
+Only `server.py` knows about MCP. The other files are plain Python, so they can be
+tested without a server.
+
+## Tools
+
+| Tool | What it returns |
+|---|---|
+| `get_model_summary` | Units, number of objects, objects per layer |
+| `list_layers` | Every layer with its object count |
+| `list_objects` | Id, name, layer, type, width, depth and height. Optional layer filter and limit (default 50) |
+| `find_model_problems` | Unnamed objects, objects on the Default layer, empty layers, objects with no size |
+
+## Install
+
+You need Python 3.11 or newer and [Claude Code](https://code.claude.com). These
+commands are for macOS and Linux.
+
+```bash
+git clone <repository-url> rhino-model-mcp
+cd rhino-model-mcp
+python3 -m venv .venv
+.venv/bin/pip install -e ".[dev]"
+.venv/bin/pytest
+```
+
+Connect it to Claude Code. Run this inside the project folder:
+
+```bash
+claude mcp add rhino-model-mcp \
+  -e RHINO_MODELS_FOLDER="$PWD/examples" \
+  -- "$PWD/.venv/bin/python" -m rhino_model_mcp.server
+```
+
+Start a new Claude Code session in the same folder and type `/mcp` to check the
+connection. To read your own models, set `RHINO_MODELS_FOLDER` to their folder.
+
+## Example conversation
+
+From a real Claude Code session, shortened. `examples/sample.3dm` is a small
+building with a few deliberate mistakes.
+
+> **You:** Which objects in sample.3dm have no name, and which layer are they on?
+>
+> *The agent calls `find_model_problems` and `list_objects`.*
+>
+> **Agent:** Two of the 12 objects in `sample.3dm` have no name:
+>
+> | Layer | Type | Size (W × D × H, model units) |
+> |---|---|---|
+> | `Building::Walls` | Brep | 0.2 × 7.6 × 3 |
+> | `Building::Columns` | Brep | 0.3 × 0.3 × 3 |
+
+## Safety
+
+- **Read-only.** No tool writes to a file. A test compares the sample file's bytes
+  before and after reading. Only `examples/create_sample.py` writes a `.3dm` file,
+  and the server never runs it.
+- **One folder.** The server only opens `.3dm` files inside `RHINO_MODELS_FOLDER`.
+  Paths with `..`, absolute paths and symlinks that lead outside are blocked.
+- **What the AI sees.** The file itself is not sent to the AI, but the tool results
+  are: names, layers, ids and sizes. Consider this before using confidential models.
+
+## Limits
+
+- **Saved files only.** Unsaved changes in Rhino are not visible.
+- **Sizes follow the X, Y and Z axes.** A rotated wall gets the size of the box
+  around it, not its real length and thickness.
+- **Placed blocks have no size.** They are listed, but their width, depth and
+  height are empty, and the "no size" check skips them.
+- **Simple rules.** Every single point counts as "no size", even one placed on
+  purpose. Only a layer named exactly `Default` counts as the default layer.
+- **The layer filter does not include sub-layers.**
+- **Long reports.** `find_model_problems` has no limit, so a very messy model gives
+  a very long answer.
+- **Lightly tested.** So far it has been tested on macOS with Python 3.13 and small
+  generated models, not on large project files.
+
+## Built with
+
+- [rhino3dm](https://github.com/mcneel/rhino3dm) 9.2.0, McNeel's library for reading `.3dm` files
+- [mcp](https://github.com/modelcontextprotocol/python-sdk) 2.4.1, the official MCP Python SDK
+- [pytest](https://docs.pytest.org) 9.2.0
