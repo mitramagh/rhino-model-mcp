@@ -25,4 +25,4 @@ packages = ["rhino_model_mcp"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["agent"]
+pythonpath = ["agent", "examples"]

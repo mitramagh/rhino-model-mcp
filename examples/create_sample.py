@@ -87,12 +87,17 @@ def create_sample_model():
     return model
 
 
+def save_model(model, path):
+    """Save the model without storing the path of your computer inside the file."""
+    # model.Write would store the full path, including your user name.
+    file_bytes = model.ToByteArray()
+    if not file_bytes:
+        raise RuntimeError(f"Could not create the file content for {path}")
+    Path(path).write_bytes(file_bytes)
+
+
 def main():
-    model = create_sample_model()
-    # 0 means "the newest file version". Write returns False if it fails.
-    was_written = model.Write(str(SAMPLE_PATH), 0)
-    if not was_written:
-        raise RuntimeError(f"Could not write {SAMPLE_PATH}")
+    save_model(create_sample_model(), SAMPLE_PATH)
     print(f"Created {SAMPLE_PATH}")
 
 
