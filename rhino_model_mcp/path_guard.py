@@ -9,7 +9,13 @@ def get_safe_model_path(models_folder, requested_path):
     """Return the full path of a .3dm file, or raise ModelFileError."""
     # resolve() removes every ".." and follows symlinks, so we check the real location.
     real_folder = Path(models_folder).resolve()
-    real_path = (real_folder / requested_path).resolve()
+    try:
+        real_path = (real_folder / requested_path).resolve()
+    except ValueError:
+        # The path is left out of the message, because it cannot be shown safely.
+        raise ModelFileError(
+            "Invalid path: it contains a character that is not allowed in a file path."
+        )
 
     # This check comes first, so we never reveal which files exist outside the folder.
     if not real_path.is_relative_to(real_folder):

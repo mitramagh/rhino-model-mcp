@@ -80,6 +80,12 @@ def test_agent_sees_path_error():
     assert "Access denied" in result.content[0].text
 
 
+def test_agent_sees_invalid_path_error():
+    result = call_tool("get_model_summary", {"file_path": "sample\0.3dm"})
+    assert result.is_error is True
+    assert "Invalid path" in result.content[0].text
+
+
 def test_agent_sees_unknown_layer_error():
     arguments = {"file_path": "sample.3dm", "layer_name": "Roof"}
     result = call_tool("list_objects", arguments)

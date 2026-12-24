@@ -70,3 +70,11 @@ def test_wrong_file_type(models_folder):
 def test_missing_file(models_folder):
     with pytest.raises(ModelFileError, match="File not found"):
         get_safe_model_path(models_folder, "missing.3dm")
+
+
+def test_invalid_characters_give_a_clear_error(models_folder):
+    null_character = "\0"
+    broken_unicode = "\ud800"
+    for invalid_character in [null_character, broken_unicode]:
+        with pytest.raises(ModelFileError, match="Invalid path"):
+            get_safe_model_path(models_folder, f"house{invalid_character}.3dm")
