@@ -108,6 +108,15 @@ To check the agent, run 8 questions with known answers, about 16 to 24 API calls
 .venv/bin/python agent/evaluate_agent.py
 ```
 
+## Evaluation results
+
+On 23 December 2026, the agent passed 8 of 8 questions in each of three full runs,
+using the model `gpt-5.6-luna`. Six questions have known answers. The other two
+cannot be answered from the file, and the agent has to say so.
+
+This is a small test on one small sample model. It does not prove that the agent is
+right on large project files.
+
 ## Safety
 
 - **Read-only.** No tool writes to a file. A test compares the sample file's bytes
