@@ -78,3 +78,18 @@ def test_invalid_characters_give_a_clear_error(models_folder):
     for invalid_character in [null_character, broken_unicode]:
         with pytest.raises(ModelFileError, match="Invalid path"):
             get_safe_model_path(models_folder, f"house{invalid_character}.3dm")
+
+
+def test_too_long_file_name_gives_a_clear_error(models_folder):
+    long_name = "x" * 5000 + ".3dm"
+    with pytest.raises(ModelFileError, match="too long"):
+        get_safe_model_path(models_folder, long_name)
+
+
+def test_file_without_permission_gives_a_clear_error(models_folder, monkeypatch):
+    def refuse_access(path, **options):
+        raise PermissionError("test")
+
+    monkeypatch.setattr("pathlib.Path.is_file", refuse_access)
+    with pytest.raises(ModelFileError, match="no permission"):
+        get_safe_model_path(models_folder, "house.3dm")

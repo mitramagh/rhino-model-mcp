@@ -28,7 +28,15 @@ def get_safe_model_path(models_folder, requested_path):
             f"Wrong file type: '{requested_path}' is not a .3dm file."
         )
 
-    if not real_path.is_file():
+    try:
+        file_exists = real_path.is_file()
+    except OSError:
+        # The path is left out of the message, because it can be very long.
+        raise ModelFileError(
+            "Cannot check this path: it is too long, or you have no permission to read it."
+        )
+
+    if not file_exists:
         raise ModelFileError(
             f"File not found: '{requested_path}' is not in the models folder."
         )
