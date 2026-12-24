@@ -90,6 +90,9 @@ def find_model_problems(file_path: str) -> dict[str, Any]:
 
     Reports unnamed objects, objects on the Default layer, empty layers,
     objects with no size and objects that share the same name.
+    Each problem has total_count, was_cut_off and items. items holds at most 50.
+    If was_cut_off is true, items is not complete: give total_count and tell the
+    user that only the first items are shown.
     """
     try:
         model = open_requested_model(file_path)

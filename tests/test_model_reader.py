@@ -120,4 +120,5 @@ def test_placed_block_is_listed_once_without_size(tmp_path):
     assert result["objects"][0]["type"] == "InstanceReference"
     assert result["objects"][0]["width"] is None
     # An unknown size must not be reported as "no size".
-    assert find_model_problems(saved_model)["objects_with_no_size"] == []
+    problems = find_model_problems(saved_model)
+    assert problems["objects_with_no_size"]["total_count"] == 0

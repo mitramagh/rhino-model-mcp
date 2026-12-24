@@ -68,7 +68,10 @@ def test_list_objects_with_filter_and_limit():
 
 def test_find_model_problems():
     result = call_tool("find_model_problems", {"file_path": "sample.3dm"})
-    assert len(result.structured_content["unnamed_objects"]) == 2
+    unnamed_objects = result.structured_content["unnamed_objects"]
+    assert unnamed_objects["total_count"] == 2
+    assert unnamed_objects["was_cut_off"] is False
+    assert len(unnamed_objects["items"]) == 2
 
 
 def test_agent_sees_path_error():

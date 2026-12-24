@@ -11,6 +11,7 @@ from rhino_model_mcp.model_reader import (
 
 DEFAULT_LAYER_NAME = "Default"
 SMALLEST_REAL_SIZE = 0.000001
+PROBLEM_ITEM_LIMIT = 50
 
 
 def find_unnamed_objects(model):
@@ -107,12 +108,32 @@ def find_objects_with_duplicate_names(model):
     return objects_with_duplicate_names
 
 
-def find_model_problems(model):
-    """Run every check and return the results together."""
+def limit_items(all_items):
+    """Return the first items, the total count and whether the list was cut off."""
+    first_items = []
+    for item in all_items:
+        if len(first_items) == PROBLEM_ITEM_LIMIT:
+            break
+        first_items.append(item)
+
     return {
+        "total_count": len(all_items),
+        "was_cut_off": len(all_items) > PROBLEM_ITEM_LIMIT,
+        "items": first_items,
+    }
+
+
+def find_model_problems(model):
+    """Run every check and return a limited list for each problem."""
+    all_problems = {
         "unnamed_objects": find_unnamed_objects(model),
         "objects_on_default_layer": find_objects_on_default_layer(model),
         "empty_layers": find_empty_layers(model),
         "objects_with_no_size": find_objects_with_no_size(model),
         "objects_with_duplicate_names": find_objects_with_duplicate_names(model),
     }
+
+    limited_problems = {}
+    for problem_name in all_problems:
+        limited_problems[problem_name] = limit_items(all_problems[problem_name])
+    return limited_problems

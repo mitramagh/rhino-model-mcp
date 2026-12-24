@@ -41,7 +41,7 @@ tested without a server.
 | `get_model_summary` | Units, number of objects, objects per layer |
 | `list_layers` | Every layer with its object count |
 | `list_objects` | Id, name, layer, type, width, depth and height. Optional layer filter and limit (default 50) |
-| `find_model_problems` | Unnamed objects, objects on the Default layer, empty layers, objects with no size, objects that share a name |
+| `find_model_problems` | Unnamed objects, objects on the Default layer, empty layers, objects with no size, objects that share a name. For each: the total count and at most 50 items |
 
 ## Install
 
@@ -128,8 +128,8 @@ To check the agent, run 8 questions with known answers, about 16 to 24 API calls
 - **Simple rules.** Every single point counts as "no size", even one placed on
   purpose. Only a layer named exactly `Default` counts as the default layer.
 - **The layer filter does not include sub-layers.**
-- **Long reports.** `find_model_problems` has no limit, so a very messy model gives
-  a very long answer.
+- **At most 50 items per problem.** `find_model_problems` always gives the total
+  count and says when a list was cut off, but it cannot return the rest.
 - **Lightly tested.** So far it has been tested on macOS with Python 3.13 and small
   generated models, not on large project files.
 

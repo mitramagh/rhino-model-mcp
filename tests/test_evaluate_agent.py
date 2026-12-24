@@ -70,9 +70,10 @@ def test_known_answers_match_the_sample_file():
     assert column_count == [str(columns["matching_count"])]
 
     unnamed = get_expected("Which objects have no name")
-    assert set(unnamed["object_ids"]) == get_ids(problems["unnamed_objects"])
+    assert set(unnamed["object_ids"]) == get_ids(problems["unnamed_objects"]["items"])
     on_default = get_expected("Which objects are on the Default")
-    assert set(on_default["object_ids"]) == get_ids(problems["objects_on_default_layer"])
+    default_layer_objects = problems["objects_on_default_layer"]["items"]
+    assert set(on_default["object_ids"]) == get_ids(default_layer_objects)
     depth = get_expected("What is the depth")
     assert set(depth["object_ids"]) == get_ids(ground_slab)
     assert float(depth["accepted_words"][0]) == ground_slab[0]["depth"]
